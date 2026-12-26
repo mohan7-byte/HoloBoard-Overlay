@@ -1,7 +1,9 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using HoloBoardOverlay.Controls;
 using HoloBoardOverlay.Models;
 using HoloBoardOverlay.Services;
@@ -25,6 +27,9 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        DispatcherUnhandledException += App_DispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
 
         _singleInstanceMutex = new Mutex(true, @"Local\HoloBoardOverlay_SingleInstance", out bool createdNew);
         if (!createdNew)
@@ -208,6 +213,36 @@ public partial class App : Application
         _singleInstanceMutex = null;
 
         Shutdown();
+    }
+
+    private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        LogCrash("UI Exception", e.Exception);
+        MessageBox.Show(
+            $"HoloBoard Overlay encountered an error:\n\n{e.Exception.Message}\n\nDetails logged to %LocalAppData%\\HoloBoardOverlay\\crash.log",
+            "HoloBoard Overlay — Error",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+        e.Handled = true;
+    }
+
+    private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception ex)
+        {
+            LogCrash("Fatal Exception", ex);
+        }
+    }
+
+    private static void LogCrash(string kind, Exception ex)
+    {
+        try
+        {
+            Directory.CreateDirectory(SettingsService.AppDataDirectory);
+            var path = Path.Combine(SettingsService.AppDataDirectory, "crash.log");
+            File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {kind}\n{ex}\n\n");
+        }
+        catch { }
     }
 
     protected override void OnExit(ExitEventArgs e)

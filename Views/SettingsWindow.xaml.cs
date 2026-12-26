@@ -31,7 +31,7 @@ public partial class SettingsWindow : Window
     private DateTime _prevWallTime;
     private List<WindowInfo> _windows = new();
     private WindowInfo? _selectedWindow;
-    private bool _loadingUi;
+    private bool _loadingUi = true;
     private bool _allowClose;
     private HotkeyAction? _rebindingAction;
 
@@ -46,11 +46,12 @@ public partial class SettingsWindow : Window
         AiSegmentationService aiService,
         bool aiCrashRecovered)
     {
-        InitializeComponent();
         _settings = settings;
         _settingsService = settingsService;
         _overlayWindow = overlayWindow;
         _aiService = aiService;
+
+        InitializeComponent();
 
         _prevCpuTime = _selfProcess.TotalProcessorTime;
         _prevWallTime = DateTime.UtcNow;
@@ -264,7 +265,7 @@ public partial class SettingsWindow : Window
 
     private void WindowCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loadingUi) return;
+        if (_loadingUi || !IsInitialized) return;
         if (WindowCombo.SelectedItem is WindowInfo info)
         {
             _selectedWindow = info;
@@ -326,7 +327,7 @@ public partial class SettingsWindow : Window
 
     private void FilterModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loadingUi) return;
+        if (_loadingUi || !IsInitialized) return;
         if (FilterModeCombo.SelectedItem is ComboBoxItem item &&
             item.Tag is string tag &&
             Enum.TryParse<SmartFilterMode>(tag, out var mode))
@@ -342,7 +343,7 @@ public partial class SettingsWindow : Window
 
     private void SettingSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_loadingUi) return;
+        if (_loadingUi || !IsInitialized) return;
 
         _settings.CaptureFps = (int)Math.Round(CaptureFpsSlider.Value);
         _settings.MasterOpacity = MasterOpacitySlider.Value / 100.0;

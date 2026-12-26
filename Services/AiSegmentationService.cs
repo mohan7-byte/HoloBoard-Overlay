@@ -492,26 +492,22 @@ public sealed class AiSegmentationService : IDisposable
         bool outNchw)
     {
         int count = outW * outH;
-        bool looksLikeLogits = false;
+        DenseTensor<float> dt = t as DenseTensor<float> ?? t.ToDenseTensor();
+        var span = dt.Buffer.Span;
 
-        int checkStep = Math.Max(1, count / 64);
-        if (t is DenseTensor<float> dtCheck)
+        bool looksLikeLogits = false;
+        int checkStep = Math.Max(1, span.Length / 64);
+        for (int i = 0; i < span.Length; i += checkStep)
         {
-            var span = dtCheck.Buffer.Span;
-            for (int i = 0; i < span.Length; i += checkStep)
+            float v = span[i];
+            if (v < -0.05f || v > 1.05f)
             {
-                float v = span[i];
-                if (v < -0.05f || v > 1.05f)
-                {
-                    looksLikeLogits = true;
-                    break;
-                }
+                looksLikeLogits = true;
+                break;
             }
         }
 
         int channelIdx = outC == 2 ? 1 : 0; // If 2-channel [bg, person], take channel 1.
-        DenseTensor<float> dt = t as DenseTensor<float> ?? t.ToDenseTensor();
-        var span = dt.Buffer.Span;
         int dimsLen = dt.Dimensions.Length;
 
         if (dimsLen == 4)

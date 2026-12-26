@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+*.log
+*.tmp
+models/*.onnx

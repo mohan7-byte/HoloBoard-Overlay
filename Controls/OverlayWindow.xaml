@@ -1,0 +1,79 @@
+<Window x:Class="HoloBoardOverlay.Controls.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="HoloBoard Overlay Surface"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        MinWidth="160"
+        MinHeight="90">
+    <Grid>
+        <!-- Captured & filtered smartboard frame -->
+        <Image x:Name="FrameImage"
+               Stretch="Fill"
+               IsHitTestVisible="False"
+               RenderOptions.BitmapScalingMode="NearestNeighbor"
+               SnapsToDevicePixels="True" />
+
+        <!-- Edit Mode Chrome (Hidden in Ghost / Click-Through Mode) -->
+        <Grid x:Name="EditChrome" Visibility="Collapsed">
+            <Border BorderBrush="#00D4FF"
+                    BorderThickness="2"
+                    Background="#1400D4FF"
+                    IsHitTestVisible="False" />
+
+            <!-- Top Drag Handle Bar -->
+            <Border x:Name="DragBar"
+                    VerticalAlignment="Top"
+                    HorizontalAlignment="Center"
+                    Margin="0,6,0,0"
+                    Padding="12,4"
+                    CornerRadius="12"
+                    Background="#D9101520"
+                    BorderBrush="#00D4FF"
+                    BorderThickness="1"
+                    Cursor="SizeAll"
+                    MouseLeftButtonDown="DragBar_MouseLeftButtonDown">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="EDIT MODE  •  Drag to move  •  Drag edges to resize"
+                               Foreground="#EDF2F7"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0" />
+                    <Button Content="Lock (Ghost)"
+                            Padding="8,2"
+                            FontSize="10.5"
+                            Cursor="Hand"
+                            Background="#0A627A"
+                            Foreground="White"
+                            BorderBrush="#00D4FF"
+                            BorderThickness="1"
+                            Click="LockButton_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- Edge Resize Thumbs -->
+            <Thumb VerticalAlignment="Top" Height="7" Margin="10,0,10,0" Cursor="SizeNS" Opacity="0" DragDelta="ResizeTop_DragDelta" />
+            <Thumb VerticalAlignment="Bottom" Height="7" Margin="10,0,10,0" Cursor="SizeNS" Opacity="0" DragDelta="ResizeBottom_DragDelta" />
+            <Thumb HorizontalAlignment="Left" Width="7" Margin="0,10,0,10" Cursor="SizeWE" Opacity="0" DragDelta="ResizeLeft_DragDelta" />
+            <Thumb HorizontalAlignment="Right" Width="7" Margin="0,10,0,10" Cursor="SizeWE" Opacity="0" DragDelta="ResizeRight_DragDelta" />
+
+            <!-- Corner Resize Thumbs -->
+            <Thumb HorizontalAlignment="Left" VerticalAlignment="Top" Width="12" Height="12" Cursor="SizeNWSE" Opacity="0" DragDelta="ResizeTopLeft_DragDelta" />
+            <Thumb HorizontalAlignment="Right" VerticalAlignment="Top" Width="12" Height="12" Cursor="SizeNESW" Opacity="0" DragDelta="ResizeTopRight_DragDelta" />
+            <Thumb HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="12" Height="12" Cursor="SizeNESW" Opacity="0" DragDelta="ResizeBottomLeft_DragDelta" />
+            <Thumb HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="12" Height="12" Cursor="SizeNWSE" Opacity="0" DragDelta="ResizeBottomRight_DragDelta" />
+
+            <!-- Visible corner dots -->
+            <Ellipse Width="8" Height="8" Fill="#00D4FF" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+            <Ellipse Width="8" Height="8" Fill="#00D4FF" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" />
+            <Ellipse Width="8" Height="8" Fill="#00D4FF" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+            <Ellipse Width="8" Height="8" Fill="#00D4FF" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+        </Grid>
+    </Grid>
+</Window>

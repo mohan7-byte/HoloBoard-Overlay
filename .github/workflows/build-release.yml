@@ -1,0 +1,80 @@
+name: Build & Release HoloBoard Overlay
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore HoloBoardOverlay.sln
+
+      - name: Build (Release)
+        run: dotnet build HoloBoardOverlay.sln -c Release --no-restore
+
+      - name: Publish standalone win-x64 executable
+        run: >
+          dotnet publish HoloBoardOverlay.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -o ./publish
+
+      - name: Verify executable exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "./publish/HoloBoardOverlay.exe")) {
+            throw "Expected ./publish/HoloBoardOverlay.exe was not generated."
+          }
+          $item = Get-Item "./publish/HoloBoardOverlay.exe"
+          Write-Host "Published HoloBoardOverlay.exe ($([math]::Round($item.Length / 1MB, 2)) MB)"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HoloBoardOverlay-win-x64
+          path: ./publish/HoloBoardOverlay.exe
+          if-no-files-found: error
+
+      - name: Update latest-build tag
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest-build
+          git push -f origin latest-build
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-build
+          name: HoloBoard Overlay (Latest Build)
+          body: |
+            Standalone Windows 10/11 64-bit build of **HoloBoard Overlay** (no .NET install required).
+
+            ### Download & Run
+            1. Download `HoloBoardOverlay.exe` below.
+            2. Double-click to run (if Windows SmartScreen prompts, click **More info -> Run anyway**).
+            3. Keep your YouTube browser window **open behind Notastic** (do **not** minimize it).
+          files: ./publish/HoloBoardOverlay.exe
+          prerelease: false
+          make_latest: "true"
